@@ -1,0 +1,133 @@
+import User from "../models/user.js" 
+import bcrypt from "bcrypt";
+//import bcrypt from "bcryptjs";
+//bcrypt and bcrypt.js kiyana dekamaa use karanna be.token output ek denne ne 
+import jwt from "jsonwebtoken";
+
+export function createUser(req,res){
+    
+if(req.body.role == "admin"){
+    if(req.user != null){
+        if(req.user.role != "admin"){
+            res.status(403).json({
+                message:"You are not authorized to create an admin accounts"
+            })
+            return
+        }
+    }else{
+        res.status(403).json({
+            message:"You are not authorized to create an admin account.Login First"
+        })
+        return
+    }
+}
+
+
+    const hashedPassword=bcrypt.hashSync(req.body.password,10)
+    
+//Ape database eke save karanna puluwan widiye user kenek hadagannawa
+const user=new User({
+  firstName:req.body.firstName,
+  lastName:req.body.lastName,
+  email:req.body.email,
+  //password:req.body,password,
+    password:hashedPassword,
+
+  role:req.body.role  
+})
+
+user.save().then(
+    ()=>{
+        res.json(
+            {
+                message:"User Created Successfully"
+            }
+        )
+    }
+)
+/*
+.catch(
+    ()=>{
+        res.json(
+            {
+               message:"Failed to Create User" 
+            }
+        )
+    }
+)
+
+}
+*/
+.catch((error) => {
+    console.log("Create User Error:", error);
+
+    res.status(500).json({
+        message: "Failed to Create User",
+        error: error.message
+    });
+});
+}
+
+
+//Me function eka nikan haduwata wadak neh.Route ekakata connect karanna oone
+export function loginUser(req,res){
+    console.log("Login function called");
+    console.log(req.body);
+
+    const email=req.body.email
+    const password=req.body.password
+
+    User.findOne({email:email}).then(
+        (user)=>{
+
+            //console.log(user)
+            if(user==null){
+                res.status(404).json({
+                    message:"User not Found"
+                })
+            }else{
+    
+                const isPasswordCorrect=bcrypt.compareSync(password,user.password);//user dunnu password eke hash ekai db eke hash ekai harida balanawa
+
+                
+        
+                
+                if (isPasswordCorrect){
+//Generate the token and send it to the user
+//password eken encrypt wela me information tika enawa token ekta 
+                const token=jwt.sign({
+                    email:user.email,
+                    firstName:user.firstName,
+                    lastName:user.lastName,
+                    role:user.role,
+                    Image:user.Image
+                
+            },
+            "cbc-batch-five#@2025"
+        )
+                    
+                    res.json({
+                        message:"Login Successful",
+                        token:token
+                    })
+                }else{
+                    res.status(404).json({
+                        message:"Invalid Password"
+                    })
+                }
+            }
+        }
+    )
+}
+
+//reques ekk awama ea ewana user null d balanawa.user admin newe nm false return krnwa.e dekama newe nm admin kiyla true return krnw
+export function isAdmin(req){
+     if(req.user == null){
+       return false
+    }
+
+    if(req.user.role != "admin"){
+        return false
+    }
+    return true
+}
