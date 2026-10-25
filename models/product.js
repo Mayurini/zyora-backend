@@ -37,12 +37,13 @@ const productSchema=mongoose.Schema(
         type:Boolean,
         required:true,
         default:true
-     }
+     },
+
         
      
      
     }
-)
+);
 
 const Product=mongoose.model("products",productSchema)
 

@@ -13,10 +13,19 @@ export function getProducts (req,res){
 }
             */
 
+
+
+//hama ekama hama kenatama penna be.adminta okkoma penna oone.n
 export async function getProducts (req,res){
    try{
-    const products = await Product.find()
-    res.json(products)
+    if(isAdmin(req)){
+        const products= await Product.find()
+        res.json(products)
+    }else{
+        const producs=await Product.find({isAvailable:true})
+        res.json(producs)
+    }
+    
    }catch(err){
     res.json({
     message:"Failed To get products",
@@ -26,7 +35,7 @@ export async function getProducts (req,res){
    }
 }
 
-export function saveProduct(req,res){
+export function  saveProduct(req,res){
 
     if(!isAdmin(req)){
         res.status(403).json({
@@ -57,6 +66,37 @@ export function saveProduct(req,res){
         )
 }
 
-export function deleteProduct(req,res){
-    
+export async  function deleteProduct(req,res){
+    p
+    if(!isAdmin(req)){
+        res.status(403).json({
+            message:"You are not authorized to delete a product"
+        })
+        return
+
+    }
+    try{
+        await Product.deleteOne({productId:req.params.productId})
+
+        res.json({
+            message:"Product Deleted successfully!!"
+        })
+    }catch
+    { res.status(500).json({
+            message:"Failed to delete a product",
+            error:err
+        })}
 }
+
+
+export function updateProduct(req,res){
+    if(!isAdmin){
+        res.status(403).json({
+            message:"You are not authorized to update a product"
+        })
+        return
+    } 
+
+    const productId=req.params.productId
+    const updatingData=req.body
+}//update krgnn one tik req eke bofy eke dala ewanwa

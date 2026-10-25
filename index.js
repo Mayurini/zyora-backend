@@ -5,8 +5,12 @@ import mongoose from 'mongoose';
 import productRouter from './routes/productRouter.js';
 import userRouter from './routes/userRouter.js'; 
 import jwt from "jsonwebtoken";
+import cors from 'cors';
+import dotenv from 'dotenv';
+dotenv.config();
 
 const app=express(); 
+app.use(cors())
  app.use (bodyParser.json());//body parser kiyanne middleware ekaki
 
  //me middle ware eka api hadanne. 
@@ -44,8 +48,8 @@ app.use((req, res, next) => {
 });
 
         
-
-mongoose.connect("mongodb+srv://admin:Mayurini%40607@cluster0.ui2fv7q.mongodb.net/?appName=Cluster0")//methana .net/mydb? kiyl dunnoth mydb kiyala ekk hadagena thamaisave wenne.neththan test kiyla ekak auto hadagena save wenawa
+//process.env.MONGODB_URL=mongodb+srv://admin:Mayurini%40607@cluster0.ui2fv7q.mongodb.net/?appName=Cluster0
+mongoose.connect(process.env.MONGODB_URL)//methana .net/mydb? kiyl dunnoth mydb kiyala ekk hadagena thamaisave wenne.neththan test kiyla ekak auto hadagena save wenawa
     .then(() => {
         console.log("Connected to the database.");
     })
