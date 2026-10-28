@@ -3,6 +3,8 @@ import bcrypt from "bcrypt";
 //import bcrypt from "bcryptjs";
 //bcrypt and bcrypt.js kiyana dekamaa use karanna be.token output ek denne ne 
 import jwt from "jsonwebtoken";
+import dotenv from 'dotenv';
+dotenv.config();
 
 export function createUser(req,res){
     
@@ -77,7 +79,7 @@ export function loginUser(req,res){
     const email=req.body.email
     const password=req.body.password
 
-    User.findOne({email:email}).then(
+    User.findOne({email:email}).then( 
         (user)=>{
 
             //console.log(user)
@@ -102,13 +104,13 @@ export function loginUser(req,res){
                     role:user.role,
                     Image:user.Image
                 
-            },
-            "cbc-batch-five#@2025"
+            },process.env.JWT_KEY
         )
                     
                     res.json({
                         message:"Login Successful",
-                        token:token
+                        token:token,
+                        role:user.role
                     })
                 }else{
                     res.status(404).json({
@@ -120,7 +122,9 @@ export function loginUser(req,res){
     )
 }
 
-//reques ekk awama ea ewana user null d balanawa.user admin newe nm false return krnwa.e dekama newe nm admin kiyla true return krnw
+//request ekk awama ea ewana user null d balanawa.user admin newe nm false return krnwa.e dekama newe nm admin kiyla true return krnw
+// ekama code eka aye aye liyana eka nawaththanna meka liyagannawa.
+//Me function eka use karanne anik function athulemai.Api endpoint wala newe
 export function isAdmin(req){
      if(req.user == null){
        return false

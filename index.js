@@ -25,7 +25,7 @@ app.use((req, res, next) => {
 
         //dn api token eka kiyawala userge wistara gannawa
         //dewal 3k pass kranawa.token eka,password eka,me wade krata passe karann ona func eka
-        jwt.verify(token, "cbc-batch-five#@2025",
+        jwt.verify(token,process.env.JWT_KEY,
              (err, decoded) => {
             if (err) {
                 console.log("Invalid token");
@@ -58,8 +58,8 @@ mongoose.connect(process.env.MONGODB_URL)//methana .net/mydb? kiyl dunnoth mydb 
     });
 
 //app.use("/students",studentRouter)
-app.use("/products",productRouter)
-app.use("/users", userRouter)
+app.use("api/products",productRouter)
+app.use("api//users", userRouter)
 
 //studentwa main road ekata plug karanne methanin
 //app eke /students kiyana subroute ekata kawru hari awoth ekata studentRouter eka plug karanna
