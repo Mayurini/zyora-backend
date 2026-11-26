@@ -45,7 +45,7 @@ export function  saveProduct(req,res){
     }
 
     console.log(req.body)
-    const product=new Product(
+    const product=new Product( 
         req.body
     );
 
@@ -66,8 +66,10 @@ export function  saveProduct(req,res){
         )
 }
 
-export async  function deleteProduct(req,res){
-    p
+
+    
+    export async  function deleteProduct(req,res){
+    
     if(!isAdmin(req)){
         res.status(403).json({
             message:"You are not authorized to delete a product"
@@ -76,17 +78,22 @@ export async  function deleteProduct(req,res){
 
     }
     try{
-        await Product.deleteOne({productId:req.params.productId})
-
+       // await Product.deleteOne({productId:req.body.productId})
+//me uda eka kerunoth thama pahalata enne..
+//product eka delete karanna kiyala json eke danawa nm uda function eka ehema danne uda widiyata..ehema neththan danne pahala widiyata
+await Product.deleteOne({productId:req.params.productId})
         res.json({
             message:"Product Deleted successfully!!"
         })
-    }catch
+    }catch(err)
     { res.status(500).json({
             message:"Failed to delete a product",
             error:err
+
+            //serverside error=>status code= 500
         })}
 }
+    
 
 
 export function updateProduct(req,res){

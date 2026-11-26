@@ -58,8 +58,8 @@ mongoose.connect(process.env.MONGODB_URL)//methana .net/mydb? kiyl dunnoth mydb 
     });
 
 //app.use("/students",studentRouter)
-app.use("api/products",productRouter)
-app.use("api//users", userRouter)
+app.use("/products",productRouter)
+app.use("/users", userRouter)
 
 //studentwa main road ekata plug karanne methanin
 //app eke /students kiyana subroute ekata kawru hari awoth ekata studentRouter eka plug karanna

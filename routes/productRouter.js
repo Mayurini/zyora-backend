@@ -8,8 +8,10 @@ productRouter.get("/",getProducts);
 productRouter.post("/",saveProduct);
 
 productRouter.delete("/:productId",deleteProduct);
+//ela iren passe : dala nisa url eke value ekak ewann one
+//productRouter.delete("/",deleteProduct);
 
-productRouter.put("/:productId",updateProduct)
+productRouter.put("/",updateProduct)
 
  
 export default productRouter
