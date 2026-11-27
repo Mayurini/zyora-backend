@@ -3,6 +3,7 @@ import bodyParser from 'body-parser';
 import mongoose from 'mongoose';
 //import studentRouter from './routes/studentRouter.js';
 import productRouter from './routes/productRouter.js';
+import orderRouter from './routes/orderRouter.js';
 import userRouter from './routes/userRouter.js'; 
 import jwt from "jsonwebtoken";
 import cors from 'cors';
@@ -58,8 +59,9 @@ mongoose.connect(process.env.MONGODB_URL)//methana .net/mydb? kiyl dunnoth mydb 
     });
 
 //app.use("/students",studentRouter)
-app.use("/products",productRouter)
-app.use("/users", userRouter)
+app.use("/api/products",productRouter)
+app.use("/api/users", userRouter)
+app.use("/api/orders", orderRouter)
 
 //studentwa main road ekata plug karanne methanin
 //app eke /students kiyana subroute ekata kawru hari awoth ekata studentRouter eka plug karanna

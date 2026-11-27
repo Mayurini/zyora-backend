@@ -35,39 +35,38 @@ export async function getProducts (req,res){
    }
 }
 
-export function  saveProduct(req,res){
 
-    if(!isAdmin(req)){
-        res.status(403).json({
-            message:"You are not authorized to add products"
-        })
-        return
-    }
+export function saveProduct(req, res) {
 
-    console.log(req.body)
-    const product=new Product( 
-        req.body
-    );
+  if (!isAdmin(req)) {
+    return res.status(403).json({
+      message: "You are not authorized to add products"
+    });
+  }
 
-    product
+  console.log("Received product:", req.body);
+
+  const product = new Product(req.body);
+
+  product
     .save()
-    .then(
-        ()=>{
-          res.json({
-            message:"Product added successfully"
-          });  
-        })
-        .catch(
-            ()=>{
-                res.json({
-                    message:"Failed to addproduct"
-                })
-            }
-        )
+    .then(() => {
+      res.status(201).json({
+        message: "Product added successfully"
+      });
+    })
+    .catch((err) => {
+      console.error("MONGODB SAVE ERROR:", err);
+
+      res.status(500).json({
+        message: "Failed to add product",
+        error: err.message
+      });
+    });
 }
 
 
-    
+    {/*
     export async  function deleteProduct(req,res){
     
     if(!isAdmin(req)){
@@ -90,14 +89,47 @@ await Product.deleteOne({productId:req.params.productId})
             message:"Failed to delete a product",
             error:err
 
-            //serverside error=>status code= 500
+            //serverside error=>st atus code= 500
         })}
 }
-    
+*/}
 
 
-export function updateProduct(req,res){
-    if(!isAdmin){
+
+export async function deleteProduct(req, res) {
+  if (!isAdmin(req)) {
+    return res.status(403).json({
+      message: "You are not authorized to delete a product"
+    });
+  }
+
+  try {
+    const result = await Product.deleteOne({
+      productId: req.params.productId
+    });
+
+    if (result.deletedCount === 0) {
+      return res.status(404).json({
+        message: "Product not found"
+      });
+    }
+
+    return res.json({
+      message: "Product Deleted successfully!!"
+    });
+
+  } catch (err) {
+    return res.status(500).json({
+      message: "Failed to delete a product",
+      error: err.message
+    });
+  }
+}
+
+
+
+export async function updateProduct(req,res){
+    if(!isAdmin(req)){
         res.status(403).json({
             message:"You are not authorized to update a product"
         })
@@ -105,5 +137,66 @@ export function updateProduct(req,res){
     } 
 
     const productId=req.params.productId
+    //update krnn one product id eka
     const updatingData=req.body
-}//update krgnn one tik req eke bofy eke dala ewanwa
+//update krgnn one tik req eke body eke dala ewanwa
+
+try{
+    await Product.updateOne(
+        {productId:productId},
+        updatingData
+    )
+
+    res.json(
+        {
+            message:"Product updated successfully.."
+        }
+    )
+
+}catch(err){
+    res.status(500).json({
+        message : "Internal Server Error",
+        error : err
+    })
+}
+}
+
+
+export async function getProductById(req,res){
+    const productId=req.params.productId
+
+    try{
+        const product=await Product.findOne(
+            {productId:productId}
+        )
+
+        if(product==null){
+            res.status(404).json({
+                message:"Product not found"
+            })
+            return
+        }
+        if(product.isAvailable){
+            res.json(product)
+        }else{
+            if(!isAdmin(req)){
+                res.status(404).json({
+                message:"Product not found"
+            })
+            return
+            }else{
+                
+                    res.json(product)
+            
+            }
+        }
+        
+
+    }catch(err){
+        res.status(500).json({
+            message:"Internal server error",
+            error:err
+        })
+    }
+
+}

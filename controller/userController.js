@@ -70,7 +70,7 @@ user.save().then(
 });
 }
 
-
+/*
 //Me function eka nikan haduwata wadak neh.Route ekakata connect karanna oone
 export function loginUser(req,res){
     console.log("Login function called");
@@ -121,6 +121,65 @@ export function loginUser(req,res){
         }
     )
 }
+
+*/
+
+
+export async function loginUser(req, res) {
+  try {
+    console.log("Login function called");
+    console.log(req.body);
+
+    const email = req.body.email;
+    const password = req.body.password;
+
+    const user = await User.findOne({ email: email });
+
+    if (user == null) {
+      return res.status(404).json({
+        message: "User not Found"
+      });
+    }
+
+    const isPasswordCorrect = bcrypt.compareSync(
+      password,
+      user.password
+    );
+
+    if (!isPasswordCorrect) {
+      return res.status(401).json({
+        message: "Invalid Password"
+      });
+    }
+
+    const token = jwt.sign(
+      {
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        role: user.role,
+        Image: user.Image
+      },
+      process.env.JWT_KEY,
+      { expiresIn: "1d" }
+    );
+
+    return res.status(200).json({
+      message: "Login Successful",
+      token: token,
+      role: user.role
+    });
+
+  } catch (error) {
+    console.log("Login Error:", error);
+
+    return res.status(500).json({
+      message: "Login Failed",
+      error: error.message
+    });
+  }
+}
+
 
 //request ekk awama ea ewana user null d balanawa.user admin newe nm false return krnwa.e dekama newe nm admin kiyla true return krnw
 // ekama code eka aye aye liyana eka nawaththanna meka liyagannawa.
