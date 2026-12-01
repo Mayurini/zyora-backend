@@ -200,3 +200,27 @@ export async function getProductById(req,res){
     }
 
 }
+
+
+export async function searchProduct(req, res) {
+const searchQuery = req.params.searchQuery || "";
+  try {
+    // regex special characters escape karanna (user input safe wenna)
+    const safeQuery = searchQuery.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+    const products = await Product.find({
+      isAvailable: true, // customers ta available ewa witharak
+      $or: [
+        { name: { $regex: safeQuery, $options: "i" } },
+        { altNames: { $elemMatch: { $regex: safeQuery, $options: "i" } } },
+        { description: { $regex: safeQuery, $options: "i" } },
+      ],
+    });
+    res.json(products);
+  } catch (error) {
+    res.status(500).json({
+      message: "Internal Server Error",
+      error: error.message,
+    });
+  }
+}

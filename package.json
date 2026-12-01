@@ -12,6 +12,8 @@
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@react-oauth/google": "^0.13.5",
+    "axios": "^1.21.1",
     "bcrypt": "^6.0.0",
     "bcryptjs": "^3.0.3",
     "body": "^5.1.0",
@@ -20,6 +22,7 @@
     "express": "^5.2.1",
     "jsonwebtoken": "^9.0.3",
     "mongoose": "^9.10.4",
+    "nodemailer": "^10.6.1",
     "nodeman": "^1.1.2",
     "nodemon": "^3.1.14",
     "parser": "^0.1.4"

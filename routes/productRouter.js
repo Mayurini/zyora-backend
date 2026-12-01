@@ -1,5 +1,5 @@
 import express from "express";
-import { deleteProduct, getProductById, getProducts, saveProduct, updateProduct } from "../controller/productController.js";
+import { deleteProduct, getProductById, getProducts, saveProduct, searchProduct, updateProduct } from "../controller/productController.js";
 
 const productRouter=express.Router();
 
@@ -12,6 +12,8 @@ productRouter.delete("/:productId",deleteProduct);
 //productRouter.delete("/",deleteProduct);
 
 productRouter.put("/:productId",updateProduct)
+productRouter.get("/search/:query",searchProduct);
+
 productRouter.get("/:productId",getProductById)
 
  
