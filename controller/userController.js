@@ -378,6 +378,7 @@ export function getUser(req, res) {
   } else {
     res.json({
       ...req.user
+
     });
   }
 }
