@@ -6,6 +6,7 @@ import orderRouter from './routes/orderRouter.js';
 import userRouter from './routes/userRouter.js'; 
 import reviewRouter from "./routes/reviewRouter.js";
 import jwt from "jsonwebtoken";
+import User from './models/user.js';
 import cors from 'cors';
 import dotenv from 'dotenv';
 dotenv.config();
@@ -18,16 +19,12 @@ app.use(cors())
  //request eka gelapena ilaga kenata yawanna next func ek use krnwa 
 app.use((req, res, next) => {
     const tokenString = req.header("Authorization");
-    //authentication wala bearer token athule dala ewapu token eka print karagatta
 
     if (tokenString != null) {
-        const token = tokenString.replace("Bearer ", "");//token eka empty neththan token eke brearer(space)  eka ain karanna
-        console.log(token)
+        const token = tokenString.replace("Bearer ", "");
+        console.log(token);
 
-        //dn api token eka kiyawala userge wistara gannawa
-        //dewal 3k pass kranawa.token eka,password eka,me wade krata passe karann ona func eka
-        jwt.verify(token,process.env.JWT_KEY,
-             (err, decoded) => {
+        jwt.verify(token, process.env.JWT_KEY, async (err, decoded) => {
             if (err) {
                 console.log("Invalid token");
 
@@ -36,20 +33,39 @@ app.use((req, res, next) => {
                 });
             }
 
-            console.log(decoded);
-            req.user = decoded;
+            try {
+                // මෙතනින් database එකේ user ගේ latest status එක ගන්නවා
+                const dbUser = await User.findOne({ email: decoded.email });
 
-            next();
+                if (!dbUser) {
+                    return res.status(401).json({
+                        message: "User not found"
+                    });
+                }
+
+                if (dbUser.isBlocked) {
+                    return res.status(403).json({
+                        message: "Your account has been blocked by the admin."
+                    });
+                }
+
+                console.log(decoded);
+                req.user = decoded;
+
+                next();
+            } catch (dbError) {
+                return res.status(500).json({
+                    message: "Failed to verify user status",
+                    error: dbError.message
+                });
+            }
         });
     } else {
-        //token ekk neththn ynna denna
         next();
     }
-        
 });
 
         
-//process.env.MONGODB_URL=mongodb+srv://admin:Mayurini%40607@cluster0.ui2fv7q.mongodb.net/?appName=Cluster0
 mongoose.connect(process.env.MONGODB_URL)//methana .net/mydb? kiyl dunnoth mydb kiyala ekk hadagena thamaisave wenne.neththan test kiyla ekak auto hadagena save wenawa
     .then(() => {
         console.log("Connected to the database.");

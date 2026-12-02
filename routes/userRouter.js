@@ -12,7 +12,7 @@ userRouter.post("/login" ,loginUser)    //localhost:5000/users/login            
 userRouter.post("/login/google" ,loginWithGoogle) 
 userRouter.post("/send-OTP" ,sendOTP)   
 userRouter.post("/reset-password",resetPassword)
-userRouter.get("/",getUser)
+userRouter.get("/me",getUser)
 userRouter.get("/", getAllUsersForAdmin);
 
 userRouter.patch("/:userId/block", toggleUserBlock);

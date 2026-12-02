@@ -142,6 +142,20 @@ export async function loginUser(req, res) {
 
     const isPasswordCorrect = bcrypt.compareSync(password, user.password);
 
+
+if (user == null) {
+  return res.status(404).json({
+    message: "User not Found",
+  });
+}
+
+// block karapu user kenek nm login wenna dennepa
+if (user.isBlocked) {
+  return res.status(403).json({
+    message: "Your account has been blocked by the admin.",
+  });
+}
+
     if (!isPasswordCorrect) {
       return res.status(401).json({
         message: "Invalid Password",
@@ -228,6 +242,13 @@ export async function loginWithGoogle(req, res) {
       role: newUser.role,
     });
   } else {
+
+if (user.isBlocked) {
+    return res.status(403).json({
+      message: "Your account has been blocked by the admin.",
+    });
+  }
+
     const token = jwt.sign(
       {
         email: user.email,

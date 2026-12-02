@@ -53,7 +53,8 @@ export async function upsertProductReview(req, res) {
       return res.status(400).json({ message: "Please write a review comment" });
     }
 
-    const userId = req.user._id || req.user.id;
+    // Token payload එකේ _id/id නැති නිසා unique email එක fallback එකක් විදිහට ගන්නවා
+    const userId = String(req.user._id || req.user.id || req.user.email);
     const userName =
       req.user.name ||
       `${req.user.firstName || ""} ${req.user.lastName || ""}`.trim() ||
@@ -97,7 +98,7 @@ export async function deleteReview(req, res) {
       return res.status(404).json({ message: "Review not found" });
     }
 
-    const currentUserId = String(req.user._id || req.user.id);
+    const currentUserId = String(req.user._id || req.user.id || req.user.email);
     const isOwner = String(review.userId) === currentUserId;
 
     if (!isOwner && !isAdmin(req)) {
@@ -124,7 +125,6 @@ export async function getAllReviewsForAdmin(req, res) {
   }
 
   try {
-    // models/review.js එකේ field එක `productId` නම් `.populate("productId", "name")` පාවිච්චි කරන්න
     const reviews = await Review.find()
       .populate("productId", "name")
       .sort({ createdAt: -1 });
