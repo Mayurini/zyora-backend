@@ -394,3 +394,55 @@ export function isAdmin(req) {
   }
   return true;
 }
+
+
+export async function getAllUsersForAdmin(req, res) {
+  if (!isAdmin(req)) {
+    return res.status(403).json({ message: "Access denied. Admin only." });
+  }
+
+  try {
+    const users = await User.find().select("-password").sort({ _id: -1 });
+    return res.status(200).json({ users });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to load users",
+      error: error.message,
+    });
+  }
+}
+
+export async function toggleUserBlock(req, res) {
+  if (!isAdmin(req)) {
+    return res.status(403).json({ message: "Access denied. Admin only." });
+  }
+
+  try {
+    const { userId } = req.params;
+    const { isBlocked } = req.body;
+
+    if (typeof isBlocked !== "boolean") {
+      return res.status(400).json({ message: "isBlocked must be a boolean" });
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      { isBlocked },
+      { new: true }
+    ).select("-password");
+
+    if (!updatedUser) {
+      return res.status(404).json({ message: "User not found" });
+    }
+
+    return res.status(200).json({
+      message: isBlocked ? "User blocked successfully" : "User unblocked successfully",
+      user: updatedUser,
+    });
+  } catch (error) {
+    return res.status(500).json({
+      message: "Failed to update user status",
+      error: error.message,
+    });
+  }
+}

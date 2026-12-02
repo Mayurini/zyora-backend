@@ -4,6 +4,7 @@ import mongoose from 'mongoose';
 import productRouter from './routes/productRouter.js';
 import orderRouter from './routes/orderRouter.js';
 import userRouter from './routes/userRouter.js'; 
+import reviewRouter from "./routes/reviewRouter.js";
 import jwt from "jsonwebtoken";
 import cors from 'cors';
 import dotenv from 'dotenv';
@@ -61,7 +62,7 @@ mongoose.connect(process.env.MONGODB_URL)//methana .net/mydb? kiyl dunnoth mydb 
 app.use("/api/products",productRouter)
 app.use("/api/users", userRouter)
 app.use("/api/orders", orderRouter)
-
+app.use("/api/reviews", reviewRouter);
 //studentwa main road ekata plug karanne methanin
 //app eke /students kiyana subroute ekata kawru hari awoth ekata studentRouter eka plug karanna
 
